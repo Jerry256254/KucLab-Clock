@@ -8,25 +8,26 @@
     android:background="@drawable/widget_bg"
     android:padding="12dp">
 
+    <!-- Urbanist (the app's bundled typeface) so the widget matches the app's look;
+         the Chronometer ticks seconds natively in the launcher process. -->
     <Chronometer
         android:id="@+id/widget_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="monospace"
+        android:fontFamily="@font/urbanist"
         android:includeFontPadding="false"
-        android:letterSpacing="0.02"
+        android:letterSpacing="-0.02"
         android:text="00:00:00"
         android:textColor="@color/widget_time"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+        android:textSize="30sp" />
 
     <TextView
         android:id="@+id/widget_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:fontFamily="sans-serif-medium"
-        android:letterSpacing="0.03"
+        android:fontFamily="@font/urbanist"
+        android:letterSpacing="0.01"
         android:maxLines="1"
         android:text="pá 31. čvc 2026"
         android:textColor="@color/widget_status"

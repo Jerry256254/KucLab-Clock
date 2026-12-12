@@ -73,6 +73,7 @@ import dev.kuclab.clock.ui.Accent
 import dev.kuclab.clock.ui.OnAccent
 import dev.kuclab.clock.ui.KucLabTheme
 import dev.kuclab.clock.ui.ErrRed
+import dev.kuclab.clock.ui.Hairline
 import dev.kuclab.clock.ui.Ink
 import dev.kuclab.clock.ui.Muted
 import dev.kuclab.clock.ui.OnDark
@@ -93,6 +94,14 @@ class AlarmActivity : ComponentActivity() {
     // step-counter permission prompt) - the watchdog below must not fight that dialog
     // for the foreground.
     private var awaitingSystemDialog = false
+    // The ringing session this screen is currently showing. The relaunch watchdog MUST
+    // carry these: this activity is singleInstance, so a bare relaunch intent lands in
+    // onNewIntent, and without extras the rebuilt screen would lose track of which alarm
+    // is ringing - a "Odložit" tapped there would then silence the alarm WITHOUT ever
+    // rescheduling it, turning snooze into a silent dismiss.
+    private var lastRingId = -1L
+    private var lastRingLabel = ""
+    private var lastRingIsTimer = false
     private val watchdogHandler = Handler(Looper.getMainLooper())
     private var watchdogRunnable: Runnable? = null
 
@@ -176,6 +185,9 @@ class AlarmActivity : ComponentActivity() {
                     startActivity(
                         Intent(this@AlarmActivity, AlarmActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .putExtra("id", lastRingId)
+                            .putExtra("timer", lastRingIsTimer)
+                            .putExtra("label", lastRingLabel)
                     )
                 } catch (_: Exception) {
                 }
@@ -208,6 +220,9 @@ class AlarmActivity : ComponentActivity() {
 
     private fun renderChallenge(id: Long, label: String, isTimer: Boolean, alarm: Alarm?) {
         isTimerFlag = isTimer
+        lastRingId = id
+        lastRingLabel = label
+        lastRingIsTimer = isTimer
         setContent {
             KucLabTheme {
                 ChallengeScreen(
@@ -507,11 +522,12 @@ fun ChallengeScreen(
                 Text(
                     if (isTimer) "Časovač skončil" else "Budík zvoní",
                     color = Accent,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 2.sp
                 )
-                Spacer(Modifier.height(10.dp))
-                Text(alarmLabel, color = OnDark, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(14.dp))
+                Text(alarmLabel, color = OnDark, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
                 if (!isTimer && wakeMessage.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -523,15 +539,15 @@ fun ChallengeScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(today.replaceFirstChar { it.uppercase(Locale("cs")) }, color = Muted, fontSize = 13.sp)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Text(
                     timeNow,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 58.sp,
+                    fontSize = 60.sp,
                     fontWeight = FontWeight.Light,
                     color = OnDark
                 )
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(30.dp))
 
                 if (anyRequirement) {
                     Column(
@@ -638,34 +654,37 @@ fun ChallengeScreen(
                         }
                     }
                 } else {
+                    // A large round stop button: findable by a half-asleep thumb without
+                    // glasses, and unmistakably the primary (and only filled) action.
                     Button(
                         onClick = {
                             haptics.confirm()
                             onDismiss()
                         },
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = CircleShape,
+                        modifier = Modifier.size(92.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Accent,
                             contentColor = OnAccent
                         )
                     ) {
-                        Text(if (isTimer) "Ukončit" else "Vypnout", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(if (isTimer) "Ukončit" else "Vypnout", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                 }
 
                 if (snoozeAllowed) {
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(24.dp))
                     OutlinedButton(
                         onClick = {
                             haptics.confirm()
                             onSnooze()
                         },
-                        shape = MaterialTheme.shapes.small,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Accent),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Accent)
+                        shape = RoundedCornerShape(50),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Hairline),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 26.dp, vertical = 13.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = OnDark)
                     ) {
-                        Text(snoozeLabel)
+                        Text(snoozeLabel, fontWeight = FontWeight.Medium)
                     }
                 }
                 if (anyRequirement) {

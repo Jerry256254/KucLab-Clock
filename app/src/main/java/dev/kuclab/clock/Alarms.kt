@@ -3,6 +3,7 @@ package dev.kuclab.clock
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Calendar
 
 data class Alarm(
     val id: Long,
@@ -171,5 +172,35 @@ object Alarms {
         }
         save(context, list)
         return list
+    }
+
+    /**
+     * "Rychlobudík": a one-shot alarm ringing [minutesFromNow] minutes from now. Deliberately
+     * the gentlest possible alarm (no math/steps/shake/wake-check, snooze allowed) - its job
+     * is to exist in two taps, not to fight the user. It uses the regular alarm machinery
+     * (empty `days` makes it one-shot, and AlarmReceiver disables a one-shot after it rings,
+     * so it cleans itself up), so nothing new can go wrong around reboot/replacement.
+     * Returns the wall-clock time it will ring at, for the confirmation message.
+     */
+    fun createQuickAlarm(context: Context, minutesFromNow: Int): Long {
+        val cal = Calendar.getInstance().apply {
+            add(Calendar.MINUTE, minutesFromNow)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val alarm = Alarm(
+            id = System.currentTimeMillis() * 1000 + kotlin.random.Random.nextInt(0, 1000),
+            hour = cal.get(Calendar.HOUR_OF_DAY),
+            minute = cal.get(Calendar.MINUTE),
+            enabled = true,
+            days = emptyList(),
+            label = "Rychlobudík",
+            snooze = true,
+            snoozeMinutes = 5,
+            math = false
+        )
+        upsert(context, alarm)
+        AlarmScheduler.schedule(context, alarm)
+        return cal.timeInMillis
     }
 }

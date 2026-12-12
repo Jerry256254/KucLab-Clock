@@ -1,8 +1,11 @@
 import java.util.Properties
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val localProperties = Properties().apply {
@@ -25,14 +28,18 @@ val kuclabKeystorePassword = localProperties.getProperty("kuclab.keystorePasswor
 
 android {
     namespace = "dev.kuclab.clock"
-    compileSdk = 34
+    // compileSdk is the newest platform (current AndroidX requires 37.1+); targetSdk stays
+    // one major behind until Android 17's background-audio hardening for targeting-37 apps
+    // can be verified on a real device - ringing reliably beats being an early adopter.
+    compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "dev.kuclab.clock"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 6
-        versionName = "1.5"
+        targetSdk = 36
+        versionCode = 7
+        versionName = "1.6.0"
     }
 
     signingConfigs {
@@ -65,26 +72,37 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
     }
+}
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
+// Built-in Kotlin (AGP 9): the android.kotlinOptions DSL is gone; the KGP compilerOptions
+// extension replaces it and must stay in sync with compileOptions above.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+// AGP 9 resolves the Java compiler through Gradle toolchains. Explicitly pinning 17 means
+// a JRE-only build host can't derail the build: Gradle auto-provisions a full JDK 17
+// (foojay resolver in settings.gradle.kts) instead of picking the local JRE that happens
+// to match the daemon's Java version but has no javac.
+configure<JavaPluginExtension> {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
     }
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.activity:activity-compose:1.9.0")
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
 }

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -63,6 +65,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedTab = intent.getIntExtra("tab", -1).takeIf { it in 0..4 }
+
+        // targetSdk 35+ enforces edge-to-edge anyway; opting in explicitly keeps the exact
+        // same transparent-bar look on older Android versions too. Every screen pads itself
+        // with the status-bar inset (see MainScreen) and the bottom bar owns the nav-bar inset.
+        enableEdgeToEdge()
 
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -105,32 +112,41 @@ fun MainScreen(requestedTab: Int? = null, onRequestedTabConsumed: () -> Unit = {
     }
 
     AppBackdrop {
-        Box(Modifier.fillMaxSize().padding(bottom = 68.dp)) {
-            AnimatedContent(
-                targetState = tab,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "tabContent"
-            ) { current ->
-                stateHolder.SaveableStateProvider(current) {
-                    when (current) {
-                        0 -> ClockScreen()
-                        1 -> AlarmScreen()
-                        2 -> StopwatchScreen()
-                        3 -> TimerScreen()
-                        else -> SettingsScreen()
+        Column(Modifier.fillMaxSize()) {
+            // Screen content sits below the status bar; the bar itself stays transparent
+            // over the app background so there is no brightness flash beside the bed.
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+            ) {
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "tabContent"
+                ) { current ->
+                    stateHolder.SaveableStateProvider(current) {
+                        when (current) {
+                            0 -> ClockScreen()
+                            1 -> AlarmScreen()
+                            2 -> StopwatchScreen()
+                            3 -> TimerScreen()
+                            else -> SettingsScreen()
+                        }
                     }
                 }
             }
+            BottomBar(tab, { tab = it })
         }
-        BottomBar(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @Composable
-private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
     val haptics = LocalHapticFeedback.current
     Column(
-        modifier
+        Modifier
             .fillMaxWidth()
             .background(SurfaceBg)
             .windowInsetsPadding(WindowInsets.navigationBars)
@@ -149,7 +165,7 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier
                                 onSelect(index)
                             }
                         }
-                        .padding(top = 9.dp, bottom = 7.dp),
+                        .padding(top = 10.dp, bottom = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(contentAlignment = Alignment.TopCenter) {
@@ -166,7 +182,7 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier
                     Text(
                         tab.name,
                         color = if (active) OnDark else Muted,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
                         modifier = Modifier.padding(top = 4.dp)
                     )

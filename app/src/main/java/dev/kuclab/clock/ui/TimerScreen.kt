@@ -1,6 +1,7 @@
 package dev.kuclab.clock.ui
 
 import android.os.SystemClock
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
@@ -92,7 +97,7 @@ fun TimerScreen() {
 
     val fraction = if (totalMs > 0) (remainingMs.toFloat() / totalMs).coerceIn(0f, 1f) else 0f
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp)) {
         Text("Časovač", color = OnDark, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
 
         Column(
@@ -100,30 +105,57 @@ fun TimerScreen() {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                if (totalMs > 0) formatRemaining(remainingMs) else "00:00",
-                color = if (totalMs > 0) OnDark else Muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 64.sp,
-                fontWeight = FontWeight.Light
-            )
-            Text(
-                if (running) "Zbývá" else if (totalMs > 0) "Připraveno" else "Vyberte délku",
-                color = if (running) Accent else Muted,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 6.dp)
-            )
-            Spacer(Modifier.height(22.dp))
-            LinearProgressIndicator(
-                progress = { fraction },
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                color = Accent,
-                trackColor = TrackBg
-            )
+            // The countdown sits inside a hairline progress ring - one glance from across
+            // the room says both "how long is left" and "how far along" it is.
+            Box(contentAlignment = Alignment.Center) {
+                val ringColor = Accent
+                val trackColor = TrackBg
+                Canvas(Modifier.size(250.dp)) {
+                    val stroke = 7.dp.toPx()
+                    val inset = stroke / 2 + 2.dp.toPx()
+                    val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
+                    val topLeft = Offset(inset, inset)
+                    drawArc(
+                        color = trackColor,
+                        startAngle = 0f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        color = ringColor,
+                        startAngle = -90f,
+                        sweepAngle = 360f * fraction,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        if (totalMs > 0) formatRemaining(remainingMs) else "00:00",
+                        color = if (totalMs > 0) OnDark else Muted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 46.sp,
+                        fontWeight = FontWeight.Light
+                    )
+                    Text(
+                        if (running) "Zbývá" else if (totalMs > 0) "Připraveno" else "Vyber délku",
+                        color = if (running) Accent else Muted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 1.2.sp,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            }
         }
 
         if (!running) {
-            Text("Rychlá volba", color = Muted, fontSize = 13.sp)
+            Text("Rychlá volba", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
             Spacer(Modifier.height(9.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 PRESETS_MIN.forEach { minutes ->
@@ -131,7 +163,7 @@ fun TimerScreen() {
                     Box(
                         Modifier
                             .weight(1f)
-                            .height(42.dp)
+                            .height(40.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (selected) Accent else CardBg)
                             .clickable {
@@ -182,7 +214,7 @@ fun TimerScreen() {
                 },
                 enabled = totalMs > 0 || running,
                 modifier = Modifier.weight(1.5f).height(54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Accent,
                     contentColor = OnAccent,
@@ -201,7 +233,7 @@ fun TimerScreen() {
                 },
                 enabled = totalMs > 0,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Vynulovat") }

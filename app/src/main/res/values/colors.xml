@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app is deliberately always dark to avoid a bright flash beside the bed. -->
-    <color name="bg">#070A0F</color>
-    <color name="accent">#8DB6FF</color>
+    <!-- The app is deliberately always dark to avoid a bright flash beside the bed.
+         These mirror the "Ember Ink" tokens in ui/Theme.kt exactly (warm charcoal + one
+         amber accent), so the window, widget and launcher icon match the app itself.
+         The previous values were a leftover blue palette from an older design. -->
+    <color name="bg">#100F0D</color>
+    <color name="accent">#FFB45C</color>
 
-    <!-- Adaptive launcher icon background -->
-    <color name="ic_launcher_background">#101827</color>
+    <!-- Adaptive launcher icon background (warm charcoal, one step above bg) -->
+    <color name="ic_launcher_background">#1A1815</color>
 
-    <color name="widget_bg_fill">#151C2A</color>
-    <color name="widget_bg_stroke">#33405A</color>
-    <color name="widget_time">#F4F7FC</color>
-    <color name="widget_status">#8DB6FF</color>
+    <!-- Home-screen widget -->
+    <color name="widget_bg_fill">#171614</color>
+    <color name="widget_bg_stroke">#2C2A25</color>
+    <color name="widget_time">#F4F2ED</color>
+    <color name="widget_status">#FFB45C</color>
 </resources>

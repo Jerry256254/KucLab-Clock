@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- App theme background/status/nav bar (dark - matches ClaudeDark.bg in Theme.kt) -->
-    <color name="bg">#070A0F</color>
-    <color name="accent">#8DB6FF</color>
+    <!-- Same tokens as values/colors.xml - the app is always dark. -->
+    <color name="bg">#100F0D</color>
+    <color name="accent">#FFB45C</color>
 
-    <!-- Home-screen widget: dark variant -->
-    <color name="widget_bg_fill">#151C2A</color>
-    <color name="widget_bg_stroke">#33405A</color>
-    <color name="widget_time">#F4F7FC</color>
-    <color name="widget_status">#8DB6FF</color>
+    <color name="ic_launcher_background">#1A1815</color>
+
+    <color name="widget_bg_fill">#171614</color>
+    <color name="widget_bg_stroke">#2C2A25</color>
+    <color name="widget_time">#F4F2ED</color>
+    <color name="widget_status">#FFB45C</color>
 </resources>

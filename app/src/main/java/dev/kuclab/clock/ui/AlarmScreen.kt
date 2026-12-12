@@ -1,6 +1,7 @@
 package dev.kuclab.clock.ui
 
 import android.content.Intent
+import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -8,6 +9,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,23 +17,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,13 +57,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.kuclab.clock.Alarm
@@ -140,18 +142,18 @@ fun AlarmScreen() {
         )
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Budíky", color = OnDark, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Button(
                 onClick = { haptics.confirm(); showNew = true },
                 modifier = Modifier.height(42.dp),
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Přidat", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
+                Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(17.dp))
+                Text("Přidat", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
             }
         }
 
@@ -161,13 +163,14 @@ fun AlarmScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("Žádný budík", color = OnDark, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-                Text("Přidejte čas, kdy vás má telefon vzbudit.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
+                Icon(AppIcons.Budik, contentDescription = null, tint = Muted, modifier = Modifier.size(34.dp))
+                Text("Žádný budík", color = OnDark, fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 14.dp))
+                Text("Přidej čas, kdy tě má telefon vzbudit.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
                 Button(
                     onClick = { showNew = true },
-                    modifier = Modifier.padding(top = 18.dp),
+                    modifier = Modifier.padding(top = 20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
-                ) { Text("Nastavit první budík") }
+                ) { Text("Nastavit první budík", fontWeight = FontWeight.SemiBold) }
             }
         } else {
             LazyColumn(
@@ -214,10 +217,10 @@ private fun AlarmOverview(alarms: List<Alarm>) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(if (next == null) "Všechny budíky jsou vypnuté" else "Příští budík", color = Muted, fontSize = 12.sp)
+            Text(if (next == null) "Všechny budíky jsou vypnuté" else "Příští budík", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
             Text(
                 next?.let { SimpleDateFormat("EEEE d. M.", Locale("cs")).format(Date(it.second)).replaceFirstChar { c -> c.uppercase(Locale("cs")) } }
-                    ?: "$active aktivních",
+                    ?: (if (active == 0) "Žádný není zapnutý" else "$active aktivních"),
                 color = OnDark,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
@@ -228,9 +231,8 @@ private fun AlarmOverview(alarms: List<Alarm>) {
             Text(
                 SimpleDateFormat("HH:mm", Locale("cs")).format(Date(it.second)),
                 color = Accent,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 24.sp,
+                fontWeight = FontWeight.W600
             )
         }
     }
@@ -244,52 +246,82 @@ private fun AlarmCard(
     onSkipNext: () -> Unit
 ) {
     val skipped = alarm.skippedOccurrenceAt?.let { it > System.currentTimeMillis() } == true
-    Column(
-        Modifier.fillMaxWidth().hairlineCard().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .hairlineCard()
+            .clickable(onClick = onClick)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    String.format("%02d:%02d", alarm.hour, alarm.minute),
-                    color = if (alarm.enabled) OnDark else Muted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Normal
-                )
-                Text(
-                    alarm.label.ifBlank { Alarm.daySummary(alarm.days) },
-                    color = if (alarm.enabled) Accent else Muted,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        // A quiet 3dp accent bar marks which alarms will actually ring.
+        if (alarm.enabled) {
+            Box(Modifier.width(3.dp).fillMaxHeight().background(Accent))
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 15.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        String.format("%02d:%02d", alarm.hour, alarm.minute),
+                        color = if (alarm.enabled) OnDark else Muted,
+                        fontSize = 38.sp,
+                        fontWeight = FontWeight.Light,
+                        letterSpacing = (-1).sp,
+                        lineHeight = 40.sp
+                    )
+                    Text(
+                        alarm.label.ifBlank { Alarm.daySummary(alarm.days) },
+                        color = if (alarm.enabled) Accent else Muted,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Switch(
+                    checked = alarm.enabled,
+                    onCheckedChange = onToggle,
+                    colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = OnAccent)
                 )
             }
-            Switch(
-                checked = alarm.enabled,
-                onCheckedChange = onToggle,
-                colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = OnAccent)
+            if (alarm.days.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(top = 10.dp)) {
+                    shortDays.forEachIndexed { index, name ->
+                        val day = index + 1
+                        val selected = day in alarm.days
+                        Text(
+                            name,
+                            color = if (selected) {
+                                if (alarm.enabled) Accent else Muted
+                            } else {
+                                Muted.copy(alpha = 0.38f)
+                            },
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    }
+                }
+            }
+            Text(
+                "Hlasitost ${alarm.volumePercent}% · ${if (alarm.fadeInSeconds == 0) "bez náběhu" else "náběh ${alarm.fadeInSeconds} s"}" +
+                    if (alarm.wakeCheckEnabled) " · kontrola za ${alarm.wakeCheckDelayMinutes} min" else "",
+                color = Muted,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 9.dp)
             )
-        }
-        Text(
-            "Hlasitost ${alarm.volumePercent}% · ${if (alarm.fadeInSeconds == 0) "bez náběhu" else "náběh ${alarm.fadeInSeconds} s"}" +
-                if (alarm.wakeCheckEnabled) " · kontrola za ${alarm.wakeCheckDelayMinutes} min" else "",
-            color = Muted,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(top = 9.dp)
-        )
-        if (alarm.days.isNotEmpty() && alarm.enabled) {
-            TextButton(
-                onClick = onSkipNext,
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.height(34.dp)
-            ) {
-                Text(
-                    if (skipped) "Příští zvonění je přeskočeno · Obnovit" else "Přeskočit pouze příští zvonění",
-                    color = if (skipped) Muted else Accent,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
+            if (alarm.days.isNotEmpty() && alarm.enabled) {
+                TextButton(
+                    onClick = onSkipNext,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Text(
+                        if (skipped) "Příští zvonění je přeskočeno · Obnovit" else "Přeskočit pouze příští zvonění",
+                        color = if (skipped) Muted else Accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }
@@ -328,15 +360,68 @@ private fun AlarmEditDialog(
     var wakeCheckTimeout by remember(initial?.id) { mutableStateOf((initial?.wakeCheckTimeoutMinutes ?: 2).toFloat()) }
     var expandedSection by remember(initial?.id) { mutableStateOf<String?>(null) }
 
+    // --- Ringtone preview: plays whatever is currently selected (built-in, custom or the
+    // system default) through the ALARM stream, so "what will this sound like at 6am" is
+    // one tap away instead of a leap of faith. Auto-stops when the dialog goes away. ---
     var previewPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-    DisposableEffect(Unit) { onDispose { previewPlayer?.release() } }
-    fun playPreview(resId: Int) {
+    var previewing by remember(initial?.id) { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        onDispose {
+            previewPlayer?.release()
+            previewPlayer = null
+        }
+    }
+
+    fun stopPreview() {
         previewPlayer?.release()
+        previewPlayer = null
+        previewing = false
+    }
+
+    fun previewSource(): Uri? {
+        val builtIn = BuiltInTones.byUri(context, ringtoneUri)
+        return when {
+            builtIn != null -> BuiltInTones.uriFor(context, builtIn.resId)
+            ringtoneUri != null -> runCatching { Uri.parse(ringtoneUri) }.getOrNull()
+            else -> RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        }
+    }
+
+    fun startPreview() {
+        stopPreview()
+        val source = previewSource() ?: return
+        previewing = true
         previewPlayer = runCatching {
-            MediaPlayer.create(context, resId)?.apply {
-                setOnCompletionListener { it.release() }
+            MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                setDataSource(context, source)
+                setOnCompletionListener { stopPreview() }
+                prepare()
                 start()
             }
+        }.recover {
+            previewing = false
+            null
+        }.getOrNull()
+    }
+
+    fun playPreviewRes(resId: Int) {
+        stopPreview()
+        previewing = true
+        previewPlayer = runCatching {
+            MediaPlayer.create(context, resId)?.apply {
+                setOnCompletionListener { stopPreview() }
+                start()
+            }
+        }.recover {
+            previewing = false
+            null
         }.getOrNull()
     }
 
@@ -375,7 +460,7 @@ private fun AlarmEditDialog(
     }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { stopPreview(); onDismiss() },
         sheetState = sheetState,
         containerColor = SurfaceBg,
         dragHandle = null
@@ -385,7 +470,7 @@ private fun AlarmEditDialog(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (initial == null) "Nový budík" else "Upravit budík", color = OnDark, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text("Zrušit", color = Muted) }
+                TextButton(onClick = { stopPreview(); onDismiss() }) { Text("Zrušit", color = Muted) }
             }
 
             Row(
@@ -401,11 +486,11 @@ private fun AlarmEditDialog(
                     },
                     label = { Text("Hodina") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 36.sp, color = OnDark),
+                    textStyle = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.Light, fontSize = 34.sp, color = OnDark),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
-                Text(":", color = Muted, fontSize = 34.sp, modifier = Modifier.padding(horizontal = 10.dp))
+                Text(":", color = Muted, fontSize = 32.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(horizontal = 10.dp))
                 OutlinedTextField(
                     value = minuteText,
                     onValueChange = { input ->
@@ -414,7 +499,7 @@ private fun AlarmEditDialog(
                     },
                     label = { Text("Minuta") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 36.sp, color = OnDark),
+                    textStyle = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.Light, fontSize = 34.sp, color = OnDark),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -455,7 +540,34 @@ private fun AlarmEditDialog(
                 expanded = expandedSection == "sound",
                 onClick = { toggleSection("sound") }
             ) {
-                Text("Zvuk", color = Muted, fontSize = 12.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Zvuk", color = Muted, fontSize = 12.sp)
+                    TextButton(
+                        onClick = {
+                            haptics.tap()
+                            if (previewing) stopPreview() else startPreview()
+                        },
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Icon(
+                            if (previewing) AppIcons.StopSquare else AppIcons.PlayArrow,
+                            contentDescription = null,
+                            tint = Accent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            if (previewing) "Zastavit" else "Přehrát",
+                            color = Accent,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(start = 5.dp)
+                        )
+                    }
+                }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BuiltInTones.all.forEach { tone ->
                         FilterChip(
@@ -463,7 +575,7 @@ private fun AlarmEditDialog(
                             onClick = {
                                 haptics.tap()
                                 ringtoneUri = BuiltInTones.uriFor(context, tone.resId).toString()
-                                playPreview(tone.resId)
+                                playPreviewRes(tone.resId)
                             },
                             label = { Text(tone.label) },
                             colors = compactChipColors()
@@ -593,7 +705,7 @@ private fun AlarmEditDialog(
                     )
                 },
                 modifier = Modifier.fillMaxWidth().height(54.dp).padding(top = 2.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
             ) { Text("Uložit budík", fontWeight = FontWeight.SemiBold) }
 
@@ -624,6 +736,7 @@ private fun EditorSection(
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, motionSpring(), label = "chevron")
     Column(Modifier.fillMaxWidth().hairlineCard()) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -634,7 +747,12 @@ private fun EditorSection(
                 Text(summary, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
             if (trailing != null) trailing()
-            else Text(if (expanded) "⌃" else "⌄", color = Muted, fontSize = 18.sp, modifier = Modifier.padding(start = 12.dp))
+            else Icon(
+                AppIcons.ChevronDown,
+                contentDescription = if (expanded) "Sbalit" else "Rozbalit",
+                tint = Muted,
+                modifier = Modifier.padding(start = 10.dp).size(20.dp).rotate(chevronRotation)
+            )
         }
         if (expanded) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(Hairline))

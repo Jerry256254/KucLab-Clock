@@ -56,6 +56,8 @@ fun StopwatchScreen() {
     var startAt by rememberSaveable { mutableStateOf(0L) }
     var accumulated by rememberSaveable { mutableStateOf(0L) }
     var display by rememberSaveable { mutableStateOf(0L) }
+    // Laps are stored as cumulative totals; the per-lap split shown in the list is the
+    // difference against the previous lap, which is what you actually want to compare.
     val laps = rememberSaveable(
         saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })
     ) { mutableStateListOf<Long>() }
@@ -67,7 +69,7 @@ fun StopwatchScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp)) {
         Text("Stopky", color = OnDark, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
 
         Column(
@@ -78,32 +80,50 @@ fun StopwatchScreen() {
             Text(
                 formatStopwatch(display),
                 fontFamily = FontFamily.Monospace,
-                fontSize = 55.sp,
+                fontSize = 52.sp,
                 fontWeight = FontWeight.Light,
                 color = OnDark
             )
             Text(
                 if (running) "Měření běží" else if (display > 0) "Pozastaveno" else "Připraveno",
                 color = if (running) Accent else Muted,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.2.sp,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
 
         if (laps.isNotEmpty()) {
-            Text("Kola", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text("Kola", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp, modifier = Modifier.padding(bottom = 2.dp))
             LazyColumn(
                 modifier = Modifier.weight(.75f),
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 itemsIndexed(laps.asReversed(), key = { index, _ -> laps.size - index }) { index, lap ->
                     val number = laps.size - index
+                    val split = lap - (laps.getOrNull(number - 2) ?: 0L)
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Kolo $number", color = Muted, fontSize = 14.sp)
-                        Text(formatStopwatch(lap), color = OnDark, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+                        Text("Kolo $number", color = Muted, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                formatStopwatch(split),
+                                color = OnDark,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 15.sp
+                            )
+                            Text(
+                                formatStopwatch(lap),
+                                color = Muted,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(start = 12.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -128,7 +148,7 @@ fun StopwatchScreen() {
                     WidgetRefresh.requestUpdate(context)
                 },
                 modifier = Modifier.weight(1.35f).height(54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (running) ErrRed else Accent,
                     contentColor = if (running) Color.White else OnAccent
@@ -139,7 +159,7 @@ fun StopwatchScreen() {
                 onClick = { haptics.tap(); laps.add(display) },
                 enabled = running,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = OnDark),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Kolo") }
@@ -157,7 +177,7 @@ fun StopwatchScreen() {
                 },
                 enabled = display > 0 && !running,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Reset") }

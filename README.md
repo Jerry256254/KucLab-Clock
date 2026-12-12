@@ -12,10 +12,16 @@ není z Play Store).
 
 ## Funkce
 
-- **Hodiny** — velký ciferník s přesnými sekundami a datem.
+- **Hodiny**
+  - velký ciferník s přesnými sekundami a datem
+  - **rychlobudík**: jednorázový budík na 5/10/15/30/60 minut dopředu
+    jedním klepnutím — po zazvonění se sám vypne
+  - **spánkový tip**: kdy jít spát, abyste vstali po celých 90minutových
+    cyklech (a naopak — kdy vstát, pokud usnete právě teď)
 - **Budík**
   - libovolný počet budíků, opakování podle dní v týdnu
   - vlastní hlasitost a délka pozvolného zesílení pro každý budík; po vypnutí se vrátí původní systémová hlasitost
+  - náhled zvonění přímo v editoru — přesně to, co ráno uslyšíte
   - jednorázové přeskočení nejbližšího zvonění bez vypnutí dalších dnů
   - volitelná ranní atmosféra, osobní zpráva a kontrola probuzení, která při neodpovědi budík znovu spustí
   - vyzvánění: výběr ze systémových tónů nebo tří vestavěných tónů appky
@@ -31,27 +37,30 @@ není z Play Store).
     použitelný pro tísňová volání)
   - spolehlivé buzení i při zamčené obrazovce a v úsporném režimu baterie
 - **Časovač**
-  - nastavení posuvníkem nebo rychlými předvolbami (1/5/10/15/30 min)
+  - kruhový ukazatel průběhu, nastavení posuvníkem nebo rychlými předvolbami (1/5/10/15/30 min)
   - po doběhnutí nezobrazuje plnoobrazovkový budík — jen trvalou notifikaci s
     tlačítky „Ukončit“ a „+1 min“, kterou nejde omylem smazat
 - **Stopky**
   - běžící stopky jsou vidět i na zamčené obrazovce / always-on displeji přes
     živou notifikaci (`Chronometer`, `CATEGORY_STOPWATCH`)
-  - kola se ukládají a scrollují odděleně od ovládacích tlačítek
+  - kola se ukládají s mezikolem (čas kola) i průběžným časem a scrollují odděleně od ovládacích tlačítek
 - **Widget na plochu** — hodiny s živě tikajícími sekundami (bez zbytečného
   vybíjení baterie) a řádek s nejbližší relevantní událostí: běžící časovač,
   běžící stopky, nebo čas dalšího budíku.
 
 ## Design
 
-Tmavé, klidné rozhraní určené i pro noční použití staví na plochých neutrálních
-plochách, jediné teplé akcentní barvě a jasné typografické hierarchii. Editor
-budíku ukazuje nejdřív jen čas, opakování a název; zvuk, způsob vypnutí a ranní
-volby jsou přehledně seskupené do rozbalovacích sekcí.
+Tmavé, klidné rozhraní určené i pro noční použití: teplé uhlíkové povrchy,
+jediná jantarová akcentová barva a typografie Urbanist (jednoduchý variabilní
+font zabalený přímo v appce — nikdo se nesnaží nic stahovat za chodu).
+Tikající čísla zůstávají v monospace, aby nikdy neposkakovala. Editor budíku
+ukazuje nejdřív jen čas, opakování a název; zvuk, způsob vypnutí a ranní
+volby jsou přehledně seskupené do rozbalovacích sekcí. Jediné záměrné
+gradienty appky jsou atmosféry na zvonící obrazovce.
 
 ## Sestavení ze zdrojového kódu
 
-Vyžaduje JDK 17 a Android SDK (compileSdk/targetSdk 34, minSdk 26).
+Vyžaduje JDK 17+ a Android SDK (compileSdk/targetSdk 36, minSdk 26).
 
 ```bash
 ./gradlew assembleDebug

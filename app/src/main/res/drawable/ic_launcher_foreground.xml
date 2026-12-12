@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple original clock mark: a ring, two hands at a classic ten-past-ten angle, and a
-     center pivot dot - drawn in cream on the accent-orange adaptive icon background. Sized
+     center pivot dot in the app's single amber accent - drawn in cream on the warm
+     charcoal adaptive icon background (same Ember Ink tokens as ui/Theme.kt). Sized
      to sit well inside the adaptive icon's safe zone (viewport 108x108, mark within the
      center ~60dp) so it survives circle/squircle/rounded-square OS masking. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,5 +27,5 @@
         android:strokeLineCap="round" />
     <path
         android:pathData="M54,54 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0"
-        android:fillColor="#FDFBF7" />
+        android:fillColor="#FFB45C" />
 </vector>

@@ -30,10 +30,25 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.kuclab.clock.R
 import dev.kuclab.clock.WakeScene
 
-/** A quiet, utility-first palette. The app should feel like an instrument, not chrome. */
+/**
+ * "Noční atelier" design system v2 (Ember Ink).
+ *
+ * A quiet, instrument-like bedside companion: warm near-black surfaces (never blue),
+ * one amber accent, cream ink, hairline borders instead of shadows or glass. The only
+ * gradients in the app are the purposeful wake-scene atmospheres shown while an alarm
+ * actually rings. Rapidly ticking numbers stay in the platform monospace family so digits
+ * never jitter; everything else is set in the bundled variable font Urbanist.
+ */
 data class ClockColors(
     val bg: Color,
     val surface: Color,
@@ -47,20 +62,20 @@ data class ClockColors(
     val err: Color
 )
 
-val MidnightColors = ClockColors(
-    bg = Color(0xFF0C0D0F),
-    surface = Color(0xFF121417),
-    card = Color(0xFF181A1E),
-    hairline = Color(0xFF2A2D32),
-    ink = Color(0xFFF2F1EC),
-    muted = Color(0xFF96989D),
-    trackBg = Color(0xFF24272C),
+val EmberInkColors = ClockColors(
+    bg = Color(0xFF100F0D),
+    surface = Color(0xFF171614),
+    card = Color(0xFF1D1C19),
+    hairline = Color(0xFF2C2A25),
+    ink = Color(0xFFF4F2ED),
+    muted = Color(0xFF9B978F),
+    trackBg = Color(0xFF26241F),
     accent = Color(0xFFFFB45C),
-    onAccent = Color(0xFF211406),
-    err = Color(0xFFFF7870)
+    onAccent = Color(0xFF231405),
+    err = Color(0xFFFF7A70)
 )
 
-val LocalClockColors = staticCompositionLocalOf { MidnightColors }
+val LocalClockColors = staticCompositionLocalOf { EmberInkColors }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.bg
 val SurfaceBg: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.surface
@@ -73,6 +88,52 @@ val Accent: Color @Composable @ReadOnlyComposable get() = LocalClockColors.curre
 val OnAccent: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.onAccent
 val ErrRed: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.err
 
+/**
+ * The app's single typeface: res/font/urbanist.ttf is a VARIABLE font carrying the whole
+ * Light→Black range in one 84 kB file. Each weight is exposed through an explicit
+ * FontVariation setting so real, distinct weights render (no synthetic bolding), and the
+ * family is wired into every Material typography slot so plain Text() calls inherit it.
+ */
+private fun urbanistWeight(weight: Int): Font {
+    val fontWeight = when (weight) {
+        300 -> FontWeight.W300
+        400 -> FontWeight.Normal
+        500 -> FontWeight.W500
+        600 -> FontWeight.W600
+        700 -> FontWeight.Bold
+        else -> FontWeight.Normal
+    }
+    return Font(
+        resId = R.font.urbanist,
+        weight = fontWeight,
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+    )
+}
+
+val Urbanist: FontFamily = FontFamily(
+    urbanistWeight(300),
+    urbanistWeight(400),
+    urbanistWeight(500),
+    urbanistWeight(600),
+    urbanistWeight(700)
+)
+
+private val KucLabTypography = Typography(
+    displayLarge = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W300, fontSize = 92.sp, letterSpacing = (-4).sp),
+    displayMedium = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W300, fontSize = 64.sp, letterSpacing = (-2).sp),
+    displaySmall = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W300, fontSize = 48.sp, letterSpacing = (-1).sp),
+    headlineMedium = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W600, fontSize = 26.sp),
+    headlineSmall = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W600, fontSize = 22.sp),
+    titleMedium = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W500, fontSize = 16.sp),
+    titleSmall = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W500, fontSize = 14.sp),
+    bodyLarge = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.Normal, fontSize = 15.sp),
+    bodyMedium = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.Normal, fontSize = 14.sp),
+    bodySmall = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.Normal, fontSize = 12.sp),
+    labelLarge = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W500, fontSize = 14.sp),
+    labelMedium = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W500, fontSize = 12.sp),
+    labelSmall = TextStyle(fontFamily = Urbanist, fontWeight = FontWeight.W500, fontSize = 11.sp)
+)
+
 private val ClockShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(10.dp),
@@ -83,7 +144,7 @@ private val ClockShapes = Shapes(
 
 @Composable
 fun KucLabTheme(content: @Composable () -> Unit) {
-    val palette = MidnightColors
+    val palette = EmberInkColors
     val scheme = darkColorScheme(
         primary = palette.accent,
         onPrimary = palette.onAccent,
@@ -104,16 +165,16 @@ fun KucLabTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = scheme,
             shapes = ClockShapes,
-            typography = Typography(),
+            typography = KucLabTypography,
             content = content
         )
     }
 }
 
-/** A plain elevated surface used for meaningful groups, never for every individual control. */
+/** A plain flat surface used for meaningful groups, never for every individual control. */
 @Composable
 fun Modifier.hairlineCard(
-    shape: Shape = RoundedCornerShape(14.dp),
+    shape: Shape = RoundedCornerShape(16.dp),
     fill: Color = CardBg,
     borderAlpha: Float = 1f
 ): Modifier = this
@@ -121,10 +182,14 @@ fun Modifier.hairlineCard(
     .background(fill)
     .border(1.dp, Hairline.copy(alpha = borderAlpha), shape)
 
-/** Compatibility name for old call sites; the surface is intentionally no longer glassy. */
+/** Compatibility name for old call sites; the surface is intentionally not glassy. */
 @Composable
-fun Modifier.glassCard(shape: Shape = RoundedCornerShape(14.dp)): Modifier =
+fun Modifier.glassCard(shape: Shape = RoundedCornerShape(16.dp)): Modifier =
     hairlineCard(shape = shape)
+
+@Composable
+fun Modifier.hairlinePill(): Modifier =
+    hairlineCard(shape = RoundedCornerShape(50), fill = CardBg)
 
 private data class ScenePalette(val top: Color, val bottom: Color, val glow: Color)
 
@@ -166,10 +231,6 @@ fun WakeSceneBackground(
 @Composable
 fun AppBackdrop(content: @Composable BoxScope.() -> Unit) =
     Box(Modifier.fillMaxSize().background(Ink), content = content)
-
-@Composable
-fun Modifier.hairlinePill(): Modifier =
-    hairlineCard(shape = RoundedCornerShape(50), fill = SurfaceBg)
 
 fun HapticFeedback.tap() = performHapticFeedback(HapticFeedbackType.TextHandleMove)
 fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.LongPress)
