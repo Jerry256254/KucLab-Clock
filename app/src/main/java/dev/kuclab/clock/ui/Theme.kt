@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -41,13 +42,17 @@ import dev.kuclab.clock.R
 import dev.kuclab.clock.WakeScene
 
 /**
- * "Noční atelier" design system v2 (Ember Ink).
+ * "Fog Glass" design system v3.
  *
- * A quiet, instrument-like bedside companion: warm near-black surfaces (never blue),
- * one amber accent, cream ink, hairline borders instead of shadows or glass. The only
- * gradients in the app are the purposeful wake-scene atmospheres shown while an alarm
- * actually rings. Rapidly ticking numbers stay in the platform monospace family so digits
- * never jitter; everything else is set in the bundled variable font Urbanist.
+ * Gray glassmorphism: translucent frosted panels with lit hairline edges float over a
+ * deep-gray backdrop carrying soft, already-diffuse gradient orbs - the orbs are what
+ * the frosted surfaces visibly refract, so the glass reads without a single RenderEffect
+ * (and therefore identically on every supported API level). Everything is monochrome
+ * gray-silver; the only "color" in the app is light itself. Corner radii are generous
+ * (cards 26dp, dock and pills fully rounded), and the only real gradients are the
+ * backdrop orbs and the ringing wake scenes. Rapidly ticking numbers stay in the
+ * platform monospace family so digits never jitter; everything else is set in the
+ * bundled variable font Urbanist.
  */
 data class ClockColors(
     val bg: Color,
@@ -62,20 +67,20 @@ data class ClockColors(
     val err: Color
 )
 
-val EmberInkColors = ClockColors(
-    bg = Color(0xFF100F0D),
-    surface = Color(0xFF171614),
-    card = Color(0xFF1D1C19),
-    hairline = Color(0xFF2C2A25),
-    ink = Color(0xFFF4F2ED),
-    muted = Color(0xFF9B978F),
-    trackBg = Color(0xFF26241F),
-    accent = Color(0xFFFFB45C),
-    onAccent = Color(0xFF231405),
+val FogGlassColors = ClockColors(
+    bg = Color(0xFF0A0B0D),        // deep neutral gray-black
+    surface = Color(0xFF121519),   // solid gray under sheets (they need opacity)
+    card = Color(0x12FFFFFF),      // frosted fill: white @ ~7%
+    hairline = Color(0x29FFFFFF),  // lit glass edge: white @ ~16%
+    ink = Color(0xFFEFF1F4),       // near-white ink
+    muted = Color(0xFF9BA1AA),     // cool gray
+    trackBg = Color(0x16FFFFFF),   // white @ ~9% tracks
+    accent = Color(0xFFE9EDF0),    // silver-white: the single "interactive" light
+    onAccent = Color(0xFF0C0D10),  // near-black text on silver
     err = Color(0xFFFF7A70)
 )
 
-val LocalClockColors = staticCompositionLocalOf { EmberInkColors }
+val LocalClockColors = staticCompositionLocalOf { FogGlassColors }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.bg
 val SurfaceBg: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.surface
@@ -135,28 +140,28 @@ private val KucLabTypography = Typography(
 )
 
 private val ClockShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(22.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
 fun KucLabTheme(content: @Composable () -> Unit) {
-    val palette = EmberInkColors
+    val palette = FogGlassColors
     val scheme = darkColorScheme(
         primary = palette.accent,
         onPrimary = palette.onAccent,
         secondary = palette.accent,
         onSecondary = palette.onAccent,
-        secondaryContainer = palette.card,
+        secondaryContainer = palette.surface,
         onSecondaryContainer = palette.ink,
         background = palette.bg,
         onBackground = palette.ink,
         surface = palette.surface,
         onSurface = palette.ink,
-        surfaceVariant = palette.card,
+        surfaceVariant = palette.surface,
         onSurfaceVariant = palette.muted,
         error = palette.err,
         outline = palette.hairline
@@ -171,25 +176,33 @@ fun KucLabTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** A plain flat surface used for meaningful groups, never for every individual control. */
+/**
+ * The frosted glass surface every panel in the app is built from: a translucent fill,
+ * a top-lit vertical sheen and a 1dp lit edge - generously rounded. Never give every
+ * individual control its own panel; group meaningfully.
+ */
 @Composable
 fun Modifier.hairlineCard(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(26.dp),
     fill: Color = CardBg,
     borderAlpha: Float = 1f
 ): Modifier = this
     .clip(shape)
     .background(fill)
+    .background(
+        Brush.verticalGradient(listOf(Color(0x14FFFFFF), Color(0x05FFFFFF))),
+        shape
+    )
     .border(1.dp, Hairline.copy(alpha = borderAlpha), shape)
 
-/** Compatibility name for old call sites; the surface is intentionally not glassy. */
+/** Compatibility name for old call sites. */
 @Composable
-fun Modifier.glassCard(shape: Shape = RoundedCornerShape(16.dp)): Modifier =
+fun Modifier.glassCard(shape: Shape = RoundedCornerShape(26.dp)): Modifier =
     hairlineCard(shape = shape)
 
 @Composable
 fun Modifier.hairlinePill(): Modifier =
-    hairlineCard(shape = RoundedCornerShape(50), fill = CardBg)
+    hairlineCard(shape = RoundedCornerShape(50), fill = Color(0x10FFFFFF))
 
 private data class ScenePalette(val top: Color, val bottom: Color, val glow: Color)
 
@@ -217,20 +230,59 @@ fun WakeSceneBackground(
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(palette.glow.copy(alpha = 0.13f), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(size.width * .5f, 0f),
+                    center = Offset(size.width * .5f, 0f),
                     radius = size.width
                 ),
                 radius = size.width,
-                center = androidx.compose.ui.geometry.Offset(size.width * .5f, 0f)
+                center = Offset(size.width * .5f, 0f)
             )
         }
         content()
     }
 }
 
+/**
+ * The deep-gray backdrop everything floats on, carrying two large soft gradient orbs.
+ * The orbs are deliberately painted already-diffuse: they read as blurred bokeh seen
+ * *through* the frosted panels stacked above them, without any real blur pipeline.
+ */
 @Composable
-fun AppBackdrop(content: @Composable BoxScope.() -> Unit) =
-    Box(Modifier.fillMaxSize().background(Ink), content = content)
+fun AppBackdrop(content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().background(Ink)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0x2E8FA5BE), Color(0x008FA5BE)),
+                    center = Offset(w * 0.18f, h * 0.06f),
+                    radius = w * 0.85f
+                ),
+                radius = w * 0.85f,
+                center = Offset(w * 0.18f, h * 0.06f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0x24798CA4), Color(0x00798CA4)),
+                    center = Offset(w * 0.88f, h * 0.92f),
+                    radius = w * 0.95f
+                ),
+                radius = w * 0.95f,
+                center = Offset(w * 0.88f, h * 0.92f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0x14FFFFFF), Color(0x00FFFFFF)),
+                    center = Offset(w * 0.55f, h * 0.42f),
+                    radius = w * 0.7f
+                ),
+                radius = w * 0.7f,
+                center = Offset(w * 0.55f, h * 0.42f)
+            )
+        }
+        content()
+    }
+}
 
 fun HapticFeedback.tap() = performHapticFeedback(HapticFeedbackType.TextHandleMove)
 fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.LongPress)

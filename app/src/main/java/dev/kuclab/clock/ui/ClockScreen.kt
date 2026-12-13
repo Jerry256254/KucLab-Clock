@@ -158,7 +158,7 @@ fun ClockScreen() {
                         Modifier
                             .weight(1f)
                             .height(38.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(CardBg)
                             .clickable {
                                 haptics.confirm()

@@ -15,10 +15,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +28,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +43,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -49,14 +55,13 @@ import dev.kuclab.clock.ui.AlarmScreen
 import dev.kuclab.clock.ui.AppBackdrop
 import dev.kuclab.clock.ui.AppIcons
 import dev.kuclab.clock.ui.ClockScreen
-import dev.kuclab.clock.ui.Hairline
 import dev.kuclab.clock.ui.KucLabTheme
 import dev.kuclab.clock.ui.Muted
 import dev.kuclab.clock.ui.OnDark
 import dev.kuclab.clock.ui.SettingsScreen
 import dev.kuclab.clock.ui.StopwatchScreen
-import dev.kuclab.clock.ui.SurfaceBg
 import dev.kuclab.clock.ui.TimerScreen
+import dev.kuclab.clock.ui.hairlineCard
 import dev.kuclab.clock.ui.tap
 
 class MainActivity : ComponentActivity() {
@@ -68,7 +73,8 @@ class MainActivity : ComponentActivity() {
 
         // targetSdk 35+ enforces edge-to-edge anyway; opting in explicitly keeps the exact
         // same transparent-bar look on older Android versions too. Every screen pads itself
-        // with the status-bar inset (see MainScreen) and the bottom bar owns the nav-bar inset.
+        // with the status-bar inset (see MainScreen) and the floating dock owns the nav-bar
+        // inset.
         enableEdgeToEdge()
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -114,7 +120,7 @@ fun MainScreen(requestedTab: Int? = null, onRequestedTabConsumed: () -> Unit = {
     AppBackdrop {
         Column(Modifier.fillMaxSize()) {
             // Screen content sits below the status bar; the bar itself stays transparent
-            // over the app background so there is no brightness flash beside the bed.
+            // so the glass backdrop continues uninterrupted behind it.
             Box(
                 Modifier
                     .weight(1f)
@@ -137,54 +143,71 @@ fun MainScreen(requestedTab: Int? = null, onRequestedTabConsumed: () -> Unit = {
                     }
                 }
             }
-            BottomBar(tab, { tab = it })
+            GlassDock(tab, { tab = it })
         }
     }
 }
 
+/** A floating frosted-glass dock: detached from the screen edges, fully rounded, with the
+ *  backdrop orbs visibly refracting through its translucent fill. The active tab carries
+ *  a small glass highlight pill behind its icon. */
 @Composable
-private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+private fun GlassDock(selected: Int, onSelect: (Int) -> Unit) {
     val haptics = LocalHapticFeedback.current
-    Column(
+    Box(
         Modifier
             .fillMaxWidth()
-            .background(SurfaceBg)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-        Row(Modifier.fillMaxWidth().height(68.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .hairlineCard(shape = RoundedCornerShape(26.dp))
+        ) {
             tabs.forEachIndexed { index, tab ->
                 val active = selected == index
                 val interaction = remember { MutableInteractionSource() }
                 Column(
                     Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .clickable(interactionSource = interaction, indication = null) {
                             if (!active) {
                                 haptics.tap()
                                 onSelect(index)
                             }
-                        }
-                        .padding(top = 10.dp, bottom = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Box(contentAlignment = Alignment.TopCenter) {
-                        if (active) {
-                            Box(Modifier.size(width = 22.dp, height = 2.dp).background(Accent))
-                        }
+                    Box(
+                        Modifier
+                            .width(46.dp)
+                            .height(26.dp)
+                            .then(
+                                if (active) {
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color(0x1EFFFFFF))
+                                } else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             tab.icon,
                             contentDescription = tab.name,
                             tint = if (active) Accent else Muted,
-                            modifier = Modifier.padding(top = 6.dp).size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Text(
                         tab.name,
                         color = if (active) OnDark else Muted,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = 3.dp)
                     )
                 }
             }

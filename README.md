@@ -50,13 +50,16 @@ není z Play Store).
 
 ## Design
 
-Tmavé, klidné rozhraní určené i pro noční použití: teplé uhlíkové povrchy,
-jediná jantarová akcentová barva a typografie Urbanist (jednoduchý variabilní
-font zabalený přímo v appce — nikdo se nesnaží nic stahovat za chodu).
-Tikající čísla zůstávají v monospace, aby nikdy neposkakovala. Editor budíku
-ukazuje nejdřív jen čas, opakování a název; zvuk, způsob vypnutí a ranní
-volby jsou přehledně seskupené do rozbalovacích sekcí. Jediné záměrné
-gradienty appky jsou atmosféry na zvonící obrazovce.
+Tmavé, klidné rozhraní určené i pro noční použití, postavené na **šedé
+glassmorpii („Fog Glass")**: poloprůhledné zaoblené panely s jemně
+„rozsvícenými“ hranami plavou nad hluboko šedým pozadím s rozptýlenými
+světelnými objekty, které sklo láme. Vše je monochromatické — jedinou
+„barvou“ je světlo, widget i ikona sdílejí stejný vzhled. Typografie
+Urbanist (jednoduchý variabilní font zabalený přímo v appce), tikající
+čísla zůstávají v monospace, aby nikdy neposkakovala. Editor budíku ukazuje
+nejdřív jen čas, opakování a název; zvuk, způsob vypnutí a ranní volby jsou
+přehledně seskupené do rozbalovacích sekcí. Jediné záměrné gradienty appky
+jsou pozadí a atmosféry na zvonící obrazovce.
 
 ## Sestavení ze zdrojového kódu
 

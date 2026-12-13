@@ -164,7 +164,7 @@ fun TimerScreen() {
                         Modifier
                             .weight(1f)
                             .height(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(if (selected) Accent else CardBg)
                             .clickable {
                                 haptics.tap()
@@ -214,7 +214,7 @@ fun TimerScreen() {
                 },
                 enabled = totalMs > 0 || running,
                 modifier = Modifier.weight(1.5f).height(54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Accent,
                     contentColor = OnAccent,
@@ -233,7 +233,7 @@ fun TimerScreen() {
                 },
                 enabled = totalMs > 0,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Vynulovat") }

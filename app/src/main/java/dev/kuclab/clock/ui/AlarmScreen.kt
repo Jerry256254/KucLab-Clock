@@ -148,7 +148,7 @@ fun AlarmScreen() {
             Button(
                 onClick = { haptics.confirm(); showNew = true },
                 modifier = Modifier.height(42.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(50),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
             ) {
@@ -511,7 +511,7 @@ private fun AlarmEditDialog(
                     val day = index + 1
                     val selected = day in days
                     Box(
-                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(10.dp))
+                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp))
                             .background(if (selected) Accent else CardBg)
                             .clickable {
                                 haptics.tap()
@@ -705,7 +705,7 @@ private fun AlarmEditDialog(
                     )
                 },
                 modifier = Modifier.fillMaxWidth().height(54.dp).padding(top = 2.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
             ) { Text("Uložit budík", fontWeight = FontWeight.SemiBold) }
 

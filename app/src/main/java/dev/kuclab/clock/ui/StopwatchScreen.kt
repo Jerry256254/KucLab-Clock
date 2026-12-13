@@ -148,7 +148,7 @@ fun StopwatchScreen() {
                     WidgetRefresh.requestUpdate(context)
                 },
                 modifier = Modifier.weight(1.35f).height(54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (running) ErrRed else Accent,
                     contentColor = if (running) Color.White else OnAccent
@@ -159,7 +159,7 @@ fun StopwatchScreen() {
                 onClick = { haptics.tap(); laps.add(display) },
                 enabled = running,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = OnDark),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Kolo") }
@@ -177,7 +177,7 @@ fun StopwatchScreen() {
                 },
                 enabled = display > 0 && !running,
                 modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted),
                 border = BorderStroke(1.dp, Hairline)
             ) { Text("Reset") }

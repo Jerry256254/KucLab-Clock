@@ -222,7 +222,7 @@ fun SettingsScreen() {
                     }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(50)
             ) { Text(if (checkingUpdate) "Kontroluji…" else "Zkontrolovat aktualizace", fontWeight = FontWeight.SemiBold) }
 
             updateStatus?.let { message ->

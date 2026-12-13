@@ -662,7 +662,7 @@ fun ChallengeScreen(
                             onDismiss()
                         },
                         shape = CircleShape,
-                        modifier = Modifier.size(92.dp),
+                        modifier = Modifier.size(96.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Accent,
                             contentColor = OnAccent
