@@ -42,17 +42,16 @@ import dev.kuclab.clock.R
 import dev.kuclab.clock.WakeScene
 
 /**
- * "Fog Glass" design system v3.
+ * "Mist" design system v4.
  *
- * Gray glassmorphism: translucent frosted panels with lit hairline edges float over a
- * deep-gray backdrop carrying soft, already-diffuse gradient orbs - the orbs are what
- * the frosted surfaces visibly refract, so the glass reads without a single RenderEffect
- * (and therefore identically on every supported API level). Everything is monochrome
- * gray-silver; the only "color" in the app is light itself. Corner radii are generous
- * (cards 26dp, dock and pills fully rounded), and the only real gradients are the
- * backdrop orbs and the ringing wake scenes. Rapidly ticking numbers stay in the
- * platform monospace family so digits never jitter; everything else is set in the
- * bundled variable font Urbanist.
+ * Calm foggy gray - the opposite of template glassmorphism: panels are nearly-opaque
+ * gray slabs lifted out of a soft vertical mist, separated from each other by a single
+ * in-family gray hairline (never a white lit edge, never colorful bokeh circles behind
+ * frosted glass). The whole surface is one coherent gray ramp; the only "color" is
+ * light (the silver accent). Corner radii stay generous (cards 26dp, dock and pills
+ * fully rounded), and the only intentional gradients are the fog backdrop and the
+ * ringing wake scenes. Rapidly ticking numbers stay in the platform monospace family
+ * so digits never jitter; everything else is set in the bundled variable font Urbanist.
  */
 data class ClockColors(
     val bg: Color,
@@ -67,20 +66,20 @@ data class ClockColors(
     val err: Color
 )
 
-val FogGlassColors = ClockColors(
-    bg = Color(0xFF0A0B0D),        // deep neutral gray-black
-    surface = Color(0xFF121519),   // solid gray under sheets (they need opacity)
-    card = Color(0x12FFFFFF),      // frosted fill: white @ ~7%
-    hairline = Color(0x29FFFFFF),  // lit glass edge: white @ ~16%
-    ink = Color(0xFFEFF1F4),       // near-white ink
-    muted = Color(0xFF9BA1AA),     // cool gray
-    trackBg = Color(0x16FFFFFF),   // white @ ~9% tracks
-    accent = Color(0xFFE9EDF0),    // silver-white: the single "interactive" light
-    onAccent = Color(0xFF0C0D10),  // near-black text on silver
+val MistColors = ClockColors(
+    bg = Color(0xFF0C0D10),        // fog floor - deepest gray
+    surface = Color(0xFF14161B),   // solid gray under bottom sheets
+    card = Color(0xE61B1E24),      // #1B1E24 @ 90%: misty gray, only a hint of translucency
+    hairline = Color(0xFF2A2E35),  // in-family gray edge - no white glow
+    ink = Color(0xFFECEDEF),       // near-white ink
+    muted = Color(0xFF999EA8),     // fog gray
+    trackBg = Color(0xFF13161B),   // recessed tracks, darker than panels
+    accent = Color(0xFFE8EBEE),    // silver-white: the single "interactive" light
+    onAccent = Color(0xFF0D0E11),  // near-black text on silver
     err = Color(0xFFFF7A70)
 )
 
-val LocalClockColors = staticCompositionLocalOf { FogGlassColors }
+val LocalClockColors = staticCompositionLocalOf { MistColors }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.bg
 val SurfaceBg: Color @Composable @ReadOnlyComposable get() = LocalClockColors.current.surface
@@ -149,7 +148,7 @@ private val ClockShapes = Shapes(
 
 @Composable
 fun KucLabTheme(content: @Composable () -> Unit) {
-    val palette = FogGlassColors
+    val palette = MistColors
     val scheme = darkColorScheme(
         primary = palette.accent,
         onPrimary = palette.onAccent,
@@ -177,9 +176,9 @@ fun KucLabTheme(content: @Composable () -> Unit) {
 }
 
 /**
- * The frosted glass surface every panel in the app is built from: a translucent fill,
- * a top-lit vertical sheen and a 1dp lit edge - generously rounded. Never give every
- * individual control its own panel; group meaningfully.
+ * A misty gray panel: nearly-opaque fill with a single in-family gray hairline.
+ * Depth comes from the fog backdrop behind and the fill's 10% breath of
+ * translucency - not from sheens, glows or white edges.
  */
 @Composable
 fun Modifier.hairlineCard(
@@ -189,10 +188,6 @@ fun Modifier.hairlineCard(
 ): Modifier = this
     .clip(shape)
     .background(fill)
-    .background(
-        Brush.verticalGradient(listOf(Color(0x14FFFFFF), Color(0x05FFFFFF))),
-        shape
-    )
     .border(1.dp, Hairline.copy(alpha = borderAlpha), shape)
 
 /** Compatibility name for old call sites. */
@@ -202,7 +197,7 @@ fun Modifier.glassCard(shape: Shape = RoundedCornerShape(26.dp)): Modifier =
 
 @Composable
 fun Modifier.hairlinePill(): Modifier =
-    hairlineCard(shape = RoundedCornerShape(50), fill = Color(0x10FFFFFF))
+    hairlineCard(shape = RoundedCornerShape(50))
 
 private data class ScenePalette(val top: Color, val bottom: Color, val glow: Color)
 
@@ -242,42 +237,40 @@ fun WakeSceneBackground(
 }
 
 /**
- * The deep-gray backdrop everything floats on, carrying two large soft gradient orbs.
- * The orbs are deliberately painted already-diffuse: they read as blurred bokeh seen
- * *through* the frosted panels stacked above them, without any real blur pipeline.
+ * The mist everything sits in: a soft vertical gray gradient (lightest at the top, like
+ * a fog layer) carrying two enormous, deliberately-neutral haze washes. They read as
+ * one quiet atmospheric depth - never as bokeh circles behind glass, and never in
+ * color: the whole backdrop is a single gray family.
  */
 @Composable
 fun AppBackdrop(content: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().background(Ink)) {
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(Color(0xFF171A20), Color(0xFF0E1013), Color(0xFF0B0C0F))
+            )
+        )
+    ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0x2E8FA5BE), Color(0x008FA5BE)),
-                    center = Offset(w * 0.18f, h * 0.06f),
+                    listOf(Color(0x0F33383F), Color(0x0033383F)),
+                    center = Offset(w * 0.5f, h * 0.10f),
+                    radius = w * 1.1f
+                ),
+                radius = w * 1.1f,
+                center = Offset(w * 0.5f, h * 0.10f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0x0D2A2E35), Color(0x002A2E35)),
+                    center = Offset(w * 0.85f, h * 0.88f),
                     radius = w * 0.85f
                 ),
                 radius = w * 0.85f,
-                center = Offset(w * 0.18f, h * 0.06f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(Color(0x24798CA4), Color(0x00798CA4)),
-                    center = Offset(w * 0.88f, h * 0.92f),
-                    radius = w * 0.95f
-                ),
-                radius = w * 0.95f,
-                center = Offset(w * 0.88f, h * 0.92f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(Color(0x14FFFFFF), Color(0x00FFFFFF)),
-                    center = Offset(w * 0.55f, h * 0.42f),
-                    radius = w * 0.7f
-                ),
-                radius = w * 0.7f,
-                center = Offset(w * 0.55f, h * 0.42f)
+                center = Offset(w * 0.85f, h * 0.88f)
             )
         }
         content()

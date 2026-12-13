@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Same tokens as values/colors.xml - the app is always dark. -->
-    <color name="bg">#0A0B0D</color>
-    <color name="accent">#E9EDF0</color>
+    <color name="bg">#0C0D10</color>
+    <color name="accent">#E8EBEE</color>
 
     <color name="ic_launcher_background">#1A1D21</color>
 
-    <color name="widget_bg_fill">#2E12151A</color>
-    <color name="widget_bg_stroke">#2EFFFFFF</color>
+    <color name="widget_bg_fill">#99111518</color>
+    <color name="widget_bg_stroke">#262E3440</color>
     <color name="widget_time">#F1F3F5</color>
-    <color name="widget_status">#C6CCD4</color>
+    <color name="widget_status">#C4C9D0</color>
 </resources>

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The app is deliberately always dark to avoid a bright flash beside the bed.
-         These mirror the "Fog Glass" tokens in ui/Theme.kt: deep gray backdrop, frosted
-         translucent surfaces with lit edges, silver-white accent. The widget fill is
-         translucent on purpose (AARRGGBB) so the home-screen wallpaper shows through
-         it like it does through the in-app glass panels. -->
-    <color name="bg">#0A0B0D</color>
-    <color name="accent">#E9EDF0</color>
+         These mirror the "Mist" tokens in ui/Theme.kt: a calm foggy gray ramp with a
+         nearly-opaque panel gray and a silver-white accent. The widget fill keeps some
+         translucency (AARRGGBB) so a hint of the wallpaper breathes through it, but it
+         is substantially more covering than the earlier frosted glass. -->
+    <color name="bg">#0C0D10</color>
+    <color name="accent">#E8EBEE</color>
 
     <!-- Adaptive launcher icon background (solid cool gray) -->
     <color name="ic_launcher_background">#1A1D21</color>
 
-    <!-- Home-screen widget (translucent frosted glass over the wallpaper) -->
-    <color name="widget_bg_fill">#2E12151A</color>
-    <color name="widget_bg_stroke">#2EFFFFFF</color>
+    <!-- Home-screen widget (misty gray over the wallpaper) -->
+    <color name="widget_bg_fill">#99111518</color>
+    <color name="widget_bg_stroke">#262E3440</color>
     <color name="widget_time">#F1F3F5</color>
-    <color name="widget_status">#C6CCD4</color>
+    <color name="widget_status">#C4C9D0</color>
 </resources>

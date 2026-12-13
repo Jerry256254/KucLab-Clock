@@ -2,9 +2,9 @@
 schema_version: 1
 app_name: KucLab Clock
 package_id: dev.kuclab.clock
-version_name: "1.6.1"
-version_code: 8
-last_updated: 2026-12-12
+version_name: "1.6.2"
+version_code: 9
+last_updated: 2026-12-13
 license: MIT
 category: Nástroje
 short_description: >-
@@ -25,8 +25,8 @@ full_description: |-
   Nově v 1.6: rychlobudík (jednorázový budík na 5–60 minut jedním klepnutím
   z obrazovky hodin), spánkové tipy po 90minutových cyklech (kdy jít spát,
   abyste vstali svěží), mezikola u stopek, kruhový ukazatel u časovače,
-  náhled zvonění v editoru a kompletní vizuální redesign — šedá glassmorfie
-  s poloprůhlednými zaoblenými panely, plovoucím skleněným dockem a typografií
+  náhled zvonění v editoru a kompletní vizuální redesign — klidná šedá
+  mlha s takřka krytými zaoblenými panely, plovoucím dockem a typografií
   Urbanist, jednotná s widgetem a ikonou.
 
   Časovač po doběhnutí ukáže jen trvalou notifikaci s tlačítky "Ukončit" a
@@ -36,10 +36,10 @@ full_description: |-
   nejbližší relevantní událostí (běžící časovač, běžící stopky nebo čas
   dalšího budíku).
 
-  Tmavé rozhraní je šedá glassmorfie: poloprůhledné zaoblené panely s
-  rozsvícenými hranami plavou nad pozadím s rozptýleným světlem, bez reklam
-  a bez přepjatých barev. Pokročilé volby budíku jsou dostupné až po
-  rozbalení příslušné sekce, takže základní nastavení zůstává rychlé.
+  Tmavé rozhraní je klidná šedá mlha: takřka kryté zaoblené panely
+  v jedné sourodé šedé škále, bez reklam a bez přepjatých efektů.
+  Pokročilé volby budíku jsou dostupné až po rozbalení příslušné
+  sekce, takže základní nastavení zůstává rychlé.
 tags:
   - budík
   - alarm

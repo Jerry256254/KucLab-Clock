@@ -148,9 +148,9 @@ fun MainScreen(requestedTab: Int? = null, onRequestedTabConsumed: () -> Unit = {
     }
 }
 
-/** A floating frosted-glass dock: detached from the screen edges, fully rounded, with the
- *  backdrop orbs visibly refracting through its translucent fill. The active tab carries
- *  a small glass highlight pill behind its icon. */
+/** A floating misty-gray dock: detached from the screen edges, fully rounded, sitting
+ *  in the fog backdrop like every other panel. The active tab carries a small, very
+ *  subtle highlight pill behind its icon. */
 @Composable
 private fun GlassDock(selected: Int, onSelect: (Int) -> Unit) {
     val haptics = LocalHapticFeedback.current
@@ -190,7 +190,7 @@ private fun GlassDock(selected: Int, onSelect: (Int) -> Unit) {
                                 if (active) {
                                     Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(Color(0x1EFFFFFF))
+                                        .background(Color(0x12FFFFFF))
                                 } else Modifier
                             ),
                         contentAlignment = Alignment.Center
